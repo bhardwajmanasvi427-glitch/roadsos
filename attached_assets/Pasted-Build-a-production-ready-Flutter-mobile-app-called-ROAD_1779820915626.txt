@@ -1,0 +1,222 @@
+Build a production-ready Flutter mobile app called ROADSOS — an AI-powered emergency roadside assistance platform for Android. Use Flutter + Dart with Firebase backend, Google Maps API, Material 3 UI, and Clean Architecture.
+
+═══════════════════════════════════════
+TECH STACK
+═══════════════════════════════════════
+- Flutter (latest stable) + Dart
+- Firebase: Auth, Firestore, Storage, FCM
+- Google Maps Flutter
+- Provider for state management
+- Hive for local offline storage
+- Material 3 design system
+
+═══════════════════════════════════════
+PROJECT STRUCTURE
+═══════════════════════════════════════
+Create this exact folder layout:
+
+lib/
+├── main.dart
+├── core/
+│   ├── constants/app_constants.dart
+│   ├── theme/app_theme.dart
+│   └── utils/location_utils.dart
+├── models/
+│   ├── user_model.dart
+│   ├── emergency_service_model.dart
+│   └── sos_log_model.dart
+├── services/
+│   ├── firebase_service.dart
+│   ├── location_service.dart
+│   ├── notification_service.dart
+│   └── ai_chat_service.dart
+├── screens/
+│   ├── splash/splash_screen.dart
+│   ├── auth/login_screen.dart
+│   ├── auth/profile_setup_screen.dart
+│   ├── home/home_screen.dart
+│   ├── sos/sos_screen.dart
+│   ├── map/map_screen.dart
+│   ├── chat/ai_chat_screen.dart
+│   └── profile/profile_screen.dart
+├── widgets/
+│   ├── service_card.dart
+│   ├── sos_button.dart
+│   ├── glass_card.dart
+│   └── skeleton_loader.dart
+├── providers/
+│   ├── auth_provider.dart
+│   ├── location_provider.dart
+│   └── services_provider.dart
+└── routes/
+    └── app_router.dart
+
+═══════════════════════════════════════
+PUBSPEC.YAML DEPENDENCIES
+═══════════════════════════════════════
+Add these packages:
+  google_maps_flutter: ^2.5.0
+  geolocator: ^10.1.0
+  firebase_core: ^2.24.0
+  firebase_auth: ^4.15.0
+  cloud_firestore: ^4.13.6
+  firebase_messaging: ^14.7.10
+  provider: ^6.1.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  shake: ^2.2.0
+  speech_to_text: ^6.6.0
+  flutter_tts: ^3.8.5
+  url_launcher: ^6.2.2
+  permission_handler: ^11.1.0
+  lottie: ^2.7.0
+  cached_network_image: ^3.3.0
+  shared_preferences: ^2.2.2
+  qr_flutter: ^4.1.0
+  flutter_phone_direct_caller: ^2.1.1
+
+═══════════════════════════════════════
+SCREEN-BY-SCREEN REQUIREMENTS
+═══════════════════════════════════════
+
+1. SPLASH SCREEN
+   - Animated ROADSOS logo (red + dark)
+   - Check auth state → route to Login or Home
+   - 2.5s duration with fade-out
+
+2. LOGIN SCREEN
+   - Phone OTP + Google Sign-In buttons
+   - Dark background with red gradient accents
+   - Firebase Authentication integration
+   - Route to Profile Setup if new user
+
+3. PROFILE SETUP SCREEN
+   - Form: Name, Blood Group (dropdown), Medical Conditions, Emergency Contacts (up to 3 with phone numbers)
+   - Save to Firestore under /users/{uid}
+
+4. HOME SCREEN (Main Dashboard)
+   - AppBar with location name + profile avatar
+   - Embedded Google Map showing user location + nearby service pins
+   - Horizontal scrollable quick-action cards: Hospitals, Ambulance, Police, Towing, Puncture Shops
+   - Each card: icon, label, count badge
+   - Floating animated SOS button (bottom center, pulsing red)
+   - Bottom navigation: Home, Map, AI Chat, Profile
+
+5. SOS SCREEN
+   - Full-screen emergency mode (dark red background)
+   - Large animated SOS countdown (5 seconds before auto-trigger)
+   - Actions on trigger: SMS emergency contacts with GPS coordinates, call nearest hospital
+   - Live timer showing emergency active duration
+   - Cancel button
+   - Implement shake detection (shake package) to open this screen from anywhere
+
+6. MAP SCREEN
+   - Full-screen Google Map
+   - Show nearby services as custom map markers (color-coded: red=hospital, blue=police, orange=towing)
+   - Bottom sheet with service list
+   - Filter chips: All / Hospitals / Police / Towing / Puncture
+   - Each service item: name, distance, rating stars, Call + Navigate buttons
+   - Use Places API or Firestore mock data for services
+
+7. AI CHAT SCREEN
+   - Chat bubble UI (user right, AI left)
+   - Pre-loaded quick prompts: "I had an accident", "Nearest hospital", "First aid for bleeding"
+   - Call Anthropic Claude API (or mock responses) for emergency guidance
+   - Text input with send button
+
+8. PROFILE SCREEN
+   - User info card
+   - QR code of emergency medical profile (qr_flutter)
+   - Emergency contacts list
+   - Settings: Dark Mode toggle, Language selector (English/Hindi), Notifications toggle
+   - Logout button
+
+═══════════════════════════════════════
+THEME & DESIGN SYSTEM
+═══════════════════════════════════════
+Use Material 3 with this color scheme:
+  Primary: #E53935 (emergency red)
+  Background: #0A0A0F (near black)
+  Surface: #12121A
+  Card: #1A1A25
+  Accent: #FF5252
+
+Implement in app_theme.dart:
+- Dark theme as default
+- Glassmorphism cards: semi-transparent bg + border
+- Smooth page transitions (fade + slide)
+- Loading skeletons for async content
+- Lottie animations for SOS button
+
+═══════════════════════════════════════
+FIREBASE COLLECTIONS SCHEMA
+═══════════════════════════════════════
+/users/{uid}
+  - name, bloodGroup, medicalConditions[], emergencyContacts[]
+  - createdAt, lastLocation{lat,lng}
+
+/emergency_services/{id}
+  - type: hospital|police|ambulance|towing|puncture
+  - name, address, phone, lat, lng, rating, isOpen
+
+/sos_logs/{id}
+  - userId, triggeredAt, location{lat,lng}
+  - contactsNotified[], status: active|resolved
+
+═══════════════════════════════════════
+OFFLINE SUPPORT
+═══════════════════════════════════════
+Use Hive to cache:
+- User emergency profile (for offline QR)
+- Last known nearby services list
+- Emergency contact numbers
+Show "Offline Mode" banner when no connectivity
+
+═══════════════════════════════════════
+PERMISSIONS (AndroidManifest.xml)
+═══════════════════════════════════════
+Add these permissions:
+  ACCESS_FINE_LOCATION
+  ACCESS_COARSE_LOCATION
+  ACCESS_BACKGROUND_LOCATION
+  CALL_PHONE
+  SEND_SMS
+  VIBRATE
+  INTERNET
+  RECEIVE_BOOT_COMPLETED
+
+═══════════════════════════════════════
+ADDITIONAL FILES TO GENERATE
+═══════════════════════════════════════
+1. android/app/google-services.json — placeholder with instructions
+2. .env.example — GOOGLE_MAPS_API_KEY, FIREBASE_PROJECT_ID
+3. README.md with:
+   - Setup steps for Firebase console
+   - How to add google-services.json
+   - How to enable Google Maps API
+   - flutter pub get && flutter run commands
+   - APK build: flutter build apk --release
+
+═══════════════════════════════════════
+MOCK DATA
+═══════════════════════════════════════
+Since real API keys won't be configured yet, add mock data:
+- 5 sample hospitals with fake lat/lng near [28.6139, 77.2090] (Delhi)
+- 3 police stations
+- 4 towing services
+- Load this mock data from a local JSON file: assets/mock/services.json
+- Firestore reads should fall back to mock data if empty
+
+═══════════════════════════════════════
+IMPORTANT NOTES FOR REPLIT
+═══════════════════════════════════════
+- Use Flutter 3.16+ stable channel
+- Set minimum SDK: minSdkVersion 21 in build.gradle
+- Enable multidex: multiDexEnabled true
+- Use flutter_compat_gradle or fix any Gradle version issues
+- All API keys should use const String from environment or a config file
+- Do NOT hardcode any real API keys
+- Make sure flutter pub get runs without errors before finishing
+
+Start by creating pubspec.yaml and main.dart, then build each screen in order. Generate complete, runnable Dart code — no placeholder TODOs. Every screen must compile.
+    

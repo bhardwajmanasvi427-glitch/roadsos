@@ -1,0 +1,198 @@
+export type ServiceType = "hospital" | "police" | "ambulance" | "towing" | "puncture";
+
+export interface Service {
+  id: string;
+  type: ServiceType;
+  name: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+  rating: number;
+  distance: string;
+  isOpen: boolean;
+}
+
+export const USER_LOCATION = { lat: 28.6139, lng: 77.209 };
+
+export const mockServices: Service[] = [
+  {
+    id: "h1",
+    type: "hospital",
+    name: "AIIMS Delhi",
+    address: "Ansari Nagar, New Delhi",
+    phone: "+91-11-26588500",
+    lat: 28.5672,
+    lng: 77.21,
+    rating: 4.8,
+    distance: "2.4 km",
+    isOpen: true,
+  },
+  {
+    id: "h2",
+    type: "hospital",
+    name: "Safdarjung Hospital",
+    address: "Sri Aurobindo Marg, New Delhi",
+    phone: "+91-11-26707444",
+    lat: 28.5699,
+    lng: 77.204,
+    rating: 4.2,
+    distance: "3.1 km",
+    isOpen: true,
+  },
+  {
+    id: "h3",
+    type: "hospital",
+    name: "Ram Manohar Lohia Hospital",
+    address: "Baba Kharak Singh Marg",
+    phone: "+91-11-23365525",
+    lat: 28.6266,
+    lng: 77.203,
+    rating: 4.0,
+    distance: "1.8 km",
+    isOpen: true,
+  },
+  {
+    id: "h4",
+    type: "hospital",
+    name: "Lady Hardinge Medical",
+    address: "DIZ Area, New Delhi",
+    phone: "+91-11-23408360",
+    lat: 28.635,
+    lng: 77.207,
+    rating: 4.1,
+    distance: "3.7 km",
+    isOpen: true,
+  },
+  {
+    id: "h5",
+    type: "hospital",
+    name: "GTB Hospital",
+    address: "Dilshad Garden, New Delhi",
+    phone: "+91-11-22596600",
+    lat: 28.678,
+    lng: 77.312,
+    rating: 3.9,
+    distance: "8.2 km",
+    isOpen: false,
+  },
+  {
+    id: "p1",
+    type: "police",
+    name: "Connaught Place Police",
+    address: "CP, New Delhi",
+    phone: "+91-11-23340400",
+    lat: 28.6315,
+    lng: 77.2167,
+    rating: 3.5,
+    distance: "1.2 km",
+    isOpen: true,
+  },
+  {
+    id: "p2",
+    type: "police",
+    name: "ITO Police Station",
+    address: "ITO, New Delhi",
+    phone: "+91-11-23379004",
+    lat: 28.628,
+    lng: 77.2473,
+    rating: 3.8,
+    distance: "2.9 km",
+    isOpen: true,
+  },
+  {
+    id: "p3",
+    type: "police",
+    name: "Karol Bagh Police Station",
+    address: "Karol Bagh, New Delhi",
+    phone: "+91-11-25741000",
+    lat: 28.651,
+    lng: 77.19,
+    rating: 3.6,
+    distance: "4.1 km",
+    isOpen: true,
+  },
+  {
+    id: "t1",
+    type: "towing",
+    name: "Delhi Roadside Towing",
+    address: "Lajpat Nagar, New Delhi",
+    phone: "+91-98111-12345",
+    lat: 28.57,
+    lng: 77.243,
+    rating: 4.3,
+    distance: "3.8 km",
+    isOpen: true,
+  },
+  {
+    id: "t2",
+    type: "towing",
+    name: "Quick Tow Services",
+    address: "Nehru Place, New Delhi",
+    phone: "+91-98765-43210",
+    lat: 28.548,
+    lng: 77.253,
+    rating: 4.0,
+    distance: "5.2 km",
+    isOpen: true,
+  },
+  {
+    id: "t3",
+    type: "towing",
+    name: "Capital Towing",
+    address: "Rohini, New Delhi",
+    phone: "+91-99100-56789",
+    lat: 28.704,
+    lng: 77.117,
+    rating: 3.7,
+    distance: "9.1 km",
+    isOpen: false,
+  },
+  {
+    id: "t4",
+    type: "towing",
+    name: "AAA Road Recovery",
+    address: "Dwarka, New Delhi",
+    phone: "+91-98765-00000",
+    lat: 28.592,
+    lng: 77.046,
+    rating: 4.5,
+    distance: "11.3 km",
+    isOpen: true,
+  },
+  {
+    id: "pu1",
+    type: "puncture",
+    name: "Sharma Tyre Works",
+    address: "Janpath, New Delhi",
+    phone: "+91-98765-11111",
+    lat: 28.622,
+    lng: 77.212,
+    rating: 4.4,
+    distance: "0.8 km",
+    isOpen: true,
+  },
+  {
+    id: "pu2",
+    type: "puncture",
+    name: "Singh Puncture Shop",
+    address: "Kalingasahib Marg",
+    phone: "+91-98765-22222",
+    lat: 28.654,
+    lng: 77.229,
+    rating: 4.1,
+    distance: "2.3 km",
+    isOpen: true,
+  },
+];
+
+export const serviceTypeConfig: Record<
+  ServiceType,
+  { label: string; color: string; icon: string; count: number }
+> = {
+  hospital: { label: "Hospitals", color: "#E53935", icon: "activity", count: 5 },
+  police: { label: "Police", color: "#1565C0", icon: "shield", count: 3 },
+  ambulance: { label: "Ambulance", color: "#AD1457", icon: "truck", count: 2 },
+  towing: { label: "Towing", color: "#E65100", icon: "tool", count: 4 },
+  puncture: { label: "Puncture", color: "#F9A825", icon: "disc", count: 2 },
+};

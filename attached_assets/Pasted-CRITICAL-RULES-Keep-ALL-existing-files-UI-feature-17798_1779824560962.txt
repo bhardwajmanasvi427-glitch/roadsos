@@ -1,0 +1,257 @@
+CRITICAL RULES
+══════════════════════════════════════════════
+Keep ALL existing files, UI, features, and architecture EXACTLY AS THEY ARE.
+DO NOT remove, rename, or overwrite any existing file.
+ONLY add the voice activation feature described below.
+The project must continue to compile and run without errors.
+
+══════════════════════════════════════════════
+FEATURE — VOICE-TRIGGERED SOS ACTIVATION
+══════════════════════════════════════════════
+When the user shouts "SOS" or "HELP" (or any close variation),
+the app must immediately trigger the emergency SOS workflow.
+
+Trigger words to detect (case-insensitive, partial match allowed):
+  "sos", "help", "help me", "emergency", "bachao", "madad"
+
+──────────────────────────────────────────────
+STEP 1 — Install package
+──────────────────────────────────────────────
+Add to package.json and run npm install:
+  react-speech-recognition
+
+If react-speech-recognition is already installed, skip this step.
+
+──────────────────────────────────────────────
+STEP 2 — Create the hook
+──────────────────────────────────────────────
+File: src/hooks/useVoiceActivation.js
+
+Complete code:
+
+import { useEffect, useRef } from 'react';
+import SpeechRecognition, {
+  useSpeechRecognition,
+} from 'react-speech-recognition';
+
+const TRIGGER_WORDS = ['sos', 'help', 'help me', 'emergency', 'bachao', 'madad'];
+
+export function useVoiceActivation(onTrigger) {
+  const { transcript, resetTranscript, browserSupportsSpeechRecognition } =
+    useSpeechRecognition();
+  const triggered = useRef(false);
+
+  useEffect(() => {
+    if (!browserSupportsSpeechRecognition) return;
+    SpeechRecognition.startListening({ continuous: true, language: 'en-IN' });
+    return () => SpeechRecognition.stopListening();
+  }, [browserSupportsSpeechRecognition]);
+
+  useEffect(() => {
+    if (!transcript || triggered.current) return;
+    const lower = transcript.toLowerCase();
+    const matched = TRIGGER_WORDS.some((word) => lower.includes(word));
+    if (matched) {
+      triggered.current = true;
+      resetTranscript();
+      onTrigger();
+      setTimeout(() => {
+        triggered.current = false;
+      }, 10000);
+    }
+  }, [transcript, onTrigger, resetTranscript]);
+
+  return { browserSupportsSpeechRecognition };
+}
+
+Notes:
+- language: 'en-IN' covers both English and Hindi phonetics on Android Chrome
+- triggered.current cooldown (10s) prevents repeated firing from echo
+- continuous: true keeps the mic open always in the background
+- No state updates inside the effect — only ref — avoids re-render loops
+
+──────────────────────────────────────────────
+STEP 3 — Create the VoiceIndicator UI component
+──────────────────────────────────────────────
+File: src/components/VoiceIndicator/VoiceIndicator.jsx
+
+This is a small always-visible floating pill that shows the mic is
+listening. It must NOT use position:fixed (breaks Replit preview iframe).
+Instead mount it inside a position:relative full-height wrapper in App.jsx.
+
+Complete component:
+
+import React, { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useVoiceActivation } from '../../hooks/useVoiceActivation';
+import './VoiceIndicator.css';
+
+export default function VoiceIndicator() {
+  const navigate = useNavigate();
+  const [activated, setActivated] = useState(false);
+
+  const handleTrigger = useCallback(() => {
+    setActivated(true);
+    setTimeout(() => {
+      setActivated(false);
+      navigate('/sos/active');
+    }, 1800);
+  }, [navigate]);
+
+  const { browserSupportsSpeechRecognition } = useVoiceActivation(handleTrigger);
+
+  if (!browserSupportsSpeechRecognition) return null;
+
+  return (
+    
+
+      
+      
+        {activated ? 'SOS Activated!' : 'Listening...'}
+      
+    
+
+  );
+}
+
+──────────────────────────────────────────────
+STEP 4 — Create the CSS file
+──────────────────────────────────────────────
+File: src/components/VoiceIndicator/VoiceIndicator.css
+
+.voice-pill {
+  position: absolute;
+  bottom: 88px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 24px;
+  background: rgba(13, 13, 26, 0.85);
+  border: 1px solid rgba(229, 57, 53, 0.35);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  transition: border-color 0.3s, background 0.3s;
+  z-index: 200;
+}
+
+.voice-pill--activated {
+  background: rgba(229, 57, 53, 0.2);
+  border-color: rgba(229, 57, 53, 0.9);
+  color: #ffffff;
+  animation: voiceActivatedPulse 0.4s ease-out;
+}
+
+.voice-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e53935;
+  animation: voiceDotPulse 1.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.voice-pill--activated .voice-dot {
+  animation: none;
+  background: #ff5252;
+  box-shadow: 0 0 8px #ff5252;
+}
+
+@keyframes voiceDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+@keyframes voiceActivatedPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+──────────────────────────────────────────────
+STEP 5 — Mount in App.jsx
+──────────────────────────────────────────────
+In App.jsx (or the root layout file), make these two changes:
+
+1. Wrap the entire app content in a position:relative full-height div
+   so VoiceIndicator can use position:absolute safely:
+
+   
+
+        {/* or ... */}
+     
+   
+
+
+   If a wrapper div already exists at the root, just add
+   position:relative and minHeight:'100vh' to it — do not add
+   a new wrapper that breaks existing layout.
+
+2. Import VoiceIndicator at the top:
+   import VoiceIndicator from './components/VoiceIndicator/VoiceIndicator';
+
+3. VoiceIndicator must only render when the user IS logged in.
+   If AuthContext exists: wrap with a conditional:
+   {user && }
+
+──────────────────────────────────────────────
+STEP 6 — Browser fallback for non-Chrome / Firefox
+──────────────────────────────────────────────
+react-speech-recognition returns browserSupportsSpeechRecognition=false
+on Firefox and some mobile browsers.
+
+When not supported, render a manual tap button instead of the pill:
+
+File: add this to VoiceIndicator.jsx below the existing return:
+
+If !browserSupportsSpeechRecognition, render:
+  
+    
+    Tap SOS
+  
+
+This gives a manual fallback tap button with the same pill style.
+
+──────────────────────────────────────────────
+STEP 7 — Microphone permission handling
+──────────────────────────────────────────────
+In useVoiceActivation.js, wrap startListening in a try/catch:
+
+  try {
+    await SpeechRecognition.startListening({ continuous: true, language: 'en-IN' });
+  } catch (err) {
+    console.warn('Mic permission denied or unavailable:', err);
+  }
+
+Also add to the public manifest or index.html if not present:
+  In AndroidManifest equivalent / PWA manifest: no change needed.
+  In index.html add this meta tag for mobile mic access:
+  
+
+──────────────────────────────────────────────
+ROUTING — no new routes needed
+──────────────────────────────────────────────
+Voice activation navigates to /sos/active which should already exist.
+If /sos/active does not exist yet, create a minimal placeholder screen:
+
+File: src/screens/SOSActive.jsx
+Content: A red fullscreen div with "SOS ACTIVATED — Help is on the way"
+in large white text, centered. Add a "Cancel" button that navigates
+back to home. This can be enhanced later.
+
+──────────────────────────────────────────────
+FINAL CHECKLIST
+──────────────────────────────────────────────
+[ ] npm run dev starts with zero errors after npm install
+[ ] No existing file was modified except App.jsx (wrapper + import only)
+[ ] VoiceIndicator pill is visible on home screen bottom-right
+[ ] Saying "HELP" or "SOS" out loud navigates to /sos/active after 1.8s
+[ ] Pill turns red and shows "SOS Activated!" on voice match
+[ ] After 10s cooldown, voice trigger is re-armed
+[ ] On Firefox: manual "Tap SOS" button renders instead of mic pill
+[ ] Mic permission denial is handled gracefully (no crash, just warning)
+[ ] VoiceIndicator only renders when user is logged in
+    

@@ -186,11 +186,11 @@ export default function HomeScreen() {
               colors={colors}
             />
             <QuickActionCard
-              icon="user"
-              label="My Profile"
-              sub="Medical info"
-              color={colors.primary}
-              onPress={() => router.push("/(tabs)/profile")}
+              icon="activity"
+              label="Golden Hour"
+              sub="Command center"
+              color="#FF1744"
+              onPress={() => router.push("/golden-hour")}
               colors={colors}
             />
           </View>

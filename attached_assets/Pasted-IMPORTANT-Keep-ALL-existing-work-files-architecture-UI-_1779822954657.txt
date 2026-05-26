@@ -1,0 +1,374 @@
+IMPORTANT:
+Keep ALL existing work, files, architecture, UI, animations, Firebase integrations, PWA functionality, offline support, AI assistant, emergency workflows, maps integrations, styling, routes, components, and features EXACTLY AS THEY CURRENTLY ARE.
+
+DO NOT:
+
+* remove anything
+* overwrite existing systems
+* redesign current architecture
+* simplify the project
+* replace current UI
+* break existing functionality
+
+ONLY:
+
+* EXTEND
+* ENHANCE
+* OPTIMIZE
+* ADD advanced hackathon-winning features professionally
+
+The project must continue to:
+
+* compile successfully
+* deploy successfully on Vercel
+* function as a PWA
+* support offline mode
+* maintain responsive design
+* remain GitHub-ready
+* preserve all existing futuristic UI/UX
+
+========================================================
+PROJECT CONTEXT
+
+Project Name:
+RoadSOS AI
+
+Tagline:
+“Every Second Matters.”
+
+RoadSOS AI is a futuristic AI-powered emergency response ecosystem for road accidents focused on reducing emergency response time during the Golden Hour.
+
+The platform already includes:
+
+* futuristic UI
+* PWA setup
+* Firebase backend
+* offline support
+* AI assistant
+* emergency workflows
+* maps integration
+* live tracking
+* animations
+* glassmorphism
+* cyberpunk emergency design
+* responsive architecture
+
+Now enhance the project to make it feel like a NATIONAL-LEVEL HACKATHON WINNER.
+
+========================================================
+FEATURE 1 — ADVANCED AI ACCIDENT DETECTION
+
+Enhance accident detection dramatically.
+
+Add:
+
+* cinematic crash simulation mode
+* emergency screen shake animation
+* impact flash overlays
+* emergency siren visuals
+* countdown emergency overlay
+* AI emergency analysis popup
+* emergency auto-trigger logic
+
+Workflow:
+
+1. accident simulated/detected
+2. screen flashes red
+3. siren animation activates
+4. emergency pulse overlay appears
+5. AI analyzes severity
+6. countdown begins
+7. if not cancelled:
+    * activate SOS
+    * notify contacts
+    * open emergency dashboard
+
+Add:
+
+* radar pulse animations
+* neon emergency effects
+* haptic-style UI feedback
+* cinematic transitions
+
+========================================================
+FEATURE 2 — GOLDEN HOUR AI DASHBOARD
+
+Create the MOST visually impressive dashboard in the project.
+
+Display:
+
+* accident severity score
+* AI emergency analysis
+* ambulance ETA
+* nearest trauma center
+* responder tracking
+* emergency contact status
+* GPS status
+* network quality
+* patient medical info
+* blood group
+* emergency readiness
+* emergency response progress
+
+Design Style:
+
+* Iron Man HUD
+* futuristic emergency command center
+* holographic cyberpunk analytics
+* Tesla-inspired AI system
+
+Add:
+
+* glowing analytics cards
+* animated data streams
+* radar sweep animations
+* live pulse indicators
+* cinematic loading transitions
+* holographic overlays
+* animated emergency widgets
+
+========================================================
+FEATURE 3 — CINEMATIC SOS WORKFLOW
+
+Create a fully cinematic emergency workflow.
+
+When SOS activates:
+
+* fullscreen emergency transition
+* live map appears dynamically
+* contacts notified animation
+* ambulance dispatched animation
+* live responder tracking
+* glowing route visualization
+* emergency response timeline
+
+Display:
+
+* ETA updates
+* dispatch progress
+* nearby trauma center
+* emergency responder status
+
+Add:
+
+* emergency glow borders
+* siren overlays
+* cinematic motion effects
+* pulse animations
+
+========================================================
+FEATURE 4 — ROBUST OFFLINE EMERGENCY MODE
+
+Enhance offline support.
+
+When network is lost:
+
+* activate Offline Emergency Mode automatically
+
+Still allow:
+
+* cached hospitals
+* cached trauma centers
+* cached emergency contacts
+* medical ID access
+* emergency workflows
+* offline-safe emergency UI
+
+Add:
+
+* offline banner
+* smart sync recovery
+* cached route indicators
+* offline emergency notifications
+
+========================================================
+FEATURE 5 — AI SEVERITY ANALYSIS
+
+Add AI-powered accident severity analysis.
+
+Allow:
+
+* accident image upload
+* simulated AI scanning
+
+Generate:
+
+* low severity
+* medium severity
+* critical severity
+
+Display:
+
+* futuristic AI scanning animation
+* emergency analysis overlays
+* glowing AI processing effects
+* emergency recommendations
+
+========================================================
+FEATURE 6 — VOICE ACTIVATION
+
+Add voice-triggered emergency activation.
+
+Trigger phrase:
+“Help me”
+
+Workflow:
+
+* activate emergency protocol
+* launch SOS workflow
+* open emergency dashboard
+* notify emergency contacts
+
+Add:
+
+* voice wave animations
+* microphone glow effects
+* futuristic AI listening UI
+
+========================================================
+FEATURE 7 — ADVANCED LIVE MAP SYSTEM
+
+Enhance maps dramatically.
+
+Display nearby:
+
+* hospitals
+* trauma centers
+* police stations
+* towing services
+* puncture repair shops
+* fuel stations
+
+Add:
+
+* animated map markers
+* glowing emergency routes
+* responder movement simulation
+* live ETA animations
+* emergency routing visuals
+
+========================================================
+FEATURE 8 — SMART MEDICAL ID
+
+Enhance Medical ID.
+
+Display:
+
+* blood group
+* allergies
+* medications
+* insurance details
+* emergency contacts
+* emergency notes
+
+UI should feel:
+
+* premium
+* futuristic
+* highly accessible during emergencies
+
+========================================================
+FEATURE 9 — ADVANCED AI EMERGENCY ASSISTANT
+
+Enhance the AI assistant.
+
+The AI should:
+
+* guide users during emergencies
+* suggest nearby trauma centers
+* explain emergency procedures
+* provide safety recommendations
+
+Add:
+
+* futuristic AI chat interface
+* animated typing indicators
+* glowing AI responses
+* emergency-themed assistant personality
+
+========================================================
+FEATURE 10 — SMART CITY & FUTURE INTEGRATION
+
+Add futuristic smart city concepts.
+
+Display:
+
+* smart traffic rerouting
+* emergency lane optimization
+* ambulance coordination system
+* government integration vision
+* AI traffic management widgets
+
+Represent these visually using:
+
+* holographic smart city widgets
+* futuristic infrastructure analytics
+* AI coordination dashboards
+
+========================================================
+VISUAL ENHANCEMENT REQUIREMENTS
+
+Make the ENTIRE application visually insane.
+
+Use:
+
+* glassmorphism
+* neon red emergency glow
+* dark cyberpunk theme
+* cinematic transitions
+* holographic overlays
+* floating UI
+* animated gradients
+* shimmer effects
+* radar animations
+* glowing analytics
+* emergency pulse effects
+* smooth motion design
+* futuristic typography
+
+The final experience should feel like:
+Apple + Tesla + Cyberpunk Emergency AI Command Center.
+
+========================================================
+PERFORMANCE REQUIREMENTS
+
+Optimize:
+
+* rendering
+* animations
+* responsiveness
+* mobile performance
+* offline caching
+* route transitions
+
+Ensure:
+
+* smooth scrolling
+* no laggy animations
+* premium interactions
+* production-quality feel
+
+========================================================
+FINAL REQUIREMENTS
+
+Generate:
+
+* COMPLETE WORKING CODE
+* all required files
+* reusable components
+* proper architecture
+* responsive layouts
+* production-quality UI
+* optimized animations
+* GitHub-ready structure
+* Vercel deployment compatibility
+
+DO NOT:
+
+* give placeholders
+* skip integrations
+* summarize code
+* remove existing features
+
+Ensure the final project feels like:
+a WORLD-CLASS futuristic AI emergency response platform capable of winning the IIT Madras Road Safety Hackathon.

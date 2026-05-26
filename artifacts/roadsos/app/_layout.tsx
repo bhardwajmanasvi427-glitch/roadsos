@@ -13,8 +13,11 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { CrashDetector, SimulateCrashButton } from "@/components/CrashDetector";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { VoiceIndicator } from "@/components/VoiceIndicator";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CrashDetectionProvider } from "@/contexts/CrashDetectionContext";
 import { SOSProvider } from "@/contexts/SOSContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -30,6 +33,10 @@ function RootLayoutNav() {
       <Stack.Screen
         name="sos"
         options={{ presentation: "fullScreenModal", headerShown: false }}
+      />
+      <Stack.Screen
+        name="golden-hour"
+        options={{ headerShown: false, animation: "slide_from_bottom" }}
       />
     </Stack>
   );
@@ -59,7 +66,12 @@ export default function RootLayout() {
             <KeyboardProvider>
               <AuthProvider>
                 <SOSProvider>
-                  <RootLayoutNav />
+                  <CrashDetectionProvider>
+                    <RootLayoutNav />
+                    <CrashDetector />
+                    <SimulateCrashButton />
+                    <VoiceIndicator bottomOffset={100} />
+                  </CrashDetectionProvider>
                 </SOSProvider>
               </AuthProvider>
             </KeyboardProvider>

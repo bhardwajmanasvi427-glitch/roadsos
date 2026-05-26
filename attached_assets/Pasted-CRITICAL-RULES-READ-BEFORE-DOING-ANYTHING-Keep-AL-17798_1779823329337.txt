@@ -1,0 +1,603 @@
+CRITICAL RULES — READ BEFORE DOING ANYTHING
+══════════════════════════════════════════════
+Keep ALL existing files, components, routes, UI, animations, Firebase
+integrations, PWA config, offline support, AI assistant, emergency
+workflows, maps, styling, and architecture EXACTLY AS THEY ARE.
+
+DO NOT remove, overwrite, redesign, simplify, or break anything.
+ONLY extend, enhance, optimize, and add new features on top.
+
+The project must remain:
+- Replit-runnable (npm run dev / npm start)
+- Vercel-deployable (no build errors)
+- PWA-functional
+- Offline-capable
+- Fully responsive
+- GitHub-ready
+
+Stack assumption: React + Vite (or Next.js) + Firebase + Tailwind CSS
+If the existing stack differs, adapt all code below to match it exactly.
+
+══════════════════════════════════════════════
+GLOBAL SPACING & PADDING SYSTEM
+══════════════════════════════════════════════
+Apply these spacing standards to ALL existing AND new screens.
+Do a single pass over every screen file and fix inconsistent spacing.
+
+Define these CSS variables in your global stylesheet (index.css or
+globals.css) — add them inside :root, do not override existing vars:
+
+  --space-xs:   4px
+  --space-sm:   8px
+  --space-md:   16px
+  --space-lg:   24px
+  --space-xl:   32px
+  --space-2xl:  48px
+  --space-3xl:  64px
+
+  --card-padding:      20px 24px
+  --card-padding-sm:   14px 16px
+  --card-gap:          16px
+  --section-gap:       32px
+  --screen-padding-x:  20px   (mobile) / 40px (tablet) / 80px (desktop)
+  --screen-padding-y:  24px
+
+Spacing rules to apply everywhere:
+1. Every screen/page: padding var(--screen-padding-y) var(--screen-padding-x)
+   Use clamp(16px, 4vw, 80px) for horizontal padding so it scales.
+2. Every card/glass panel: padding var(--card-padding), gap var(--card-gap)
+3. Section spacing between major blocks: margin-bottom var(--section-gap)
+4. Button padding: 12px 24px (normal), 10px 20px (small), 16px 32px (large CTA)
+5. Input padding: 12px 16px with 1px border
+6. Nav items: padding 12px 16px
+7. Icon + text gap: always 8px (--space-sm)
+8. Heading margin-bottom: 8px from its subtext, 24px from content below
+9. List items: gap 12px between each
+10. Modal/overlay inner padding: 32px
+
+Grid layouts for cards:
+- Mobile (< 640px):  1 column
+- Tablet (640–1024px): 2 columns
+- Desktop (> 1024px): 3 or 4 columns
+Use: grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))
+     gap: var(--card-gap)
+
+Typography spacing:
+- h1: font-size clamp(24px, 5vw, 40px); margin-bottom 8px
+- h2: font-size clamp(20px, 4vw, 32px); margin-bottom 6px
+- h3: font-size clamp(16px, 3vw, 24px); margin-bottom 4px
+- p:  line-height 1.7; margin-bottom 16px
+- Small labels: font-size 12px; letter-spacing 0.05em; margin-bottom 4px
+
+Bottom navigation (mobile):
+- Height: 64px
+- Icon size: 22px
+- Label font-size: 11px
+- Padding: 8px 0
+- Gap between icon and label: 4px
+- Add padding-bottom to every screen to prevent content hiding behind nav:
+  padding-bottom: calc(64px + 16px)
+
+Scroll containers:
+- Always add -webkit-overflow-scrolling: touch
+- Hide scrollbar on horizontal scrolls:
+  scrollbar-width: none; ::-webkit-scrollbar { display: none; }
+
+══════════════════════════════════════════════
+NEW FEATURE — AUTHENTICATION SYSTEM
+══════════════════════════════════════════════
+Files to create:
+  src/screens/auth/LoginScreen.jsx
+  src/screens/auth/SignupScreen.jsx
+  src/screens/auth/ProfileSetup.jsx
+  src/hooks/useAuth.js
+  src/context/AuthContext.jsx
+  src/components/auth/ProtectedRoute.jsx
+
+─────────────────────────────────────────────
+AuthContext.jsx
+─────────────────────────────────────────────
+Create a React context wrapping Firebase Auth.
+Export: { user, loading, login, signup, loginWithGoogle,
+          logout, updateProfile }
+
+Methods:
+- login(email, password) → Firebase signInWithEmailAndPassword
+- signup(email, password) → Firebase createUserWithEmailAndPassword
+- loginWithGoogle() → Firebase GoogleAuthProvider popup
+- logout() → Firebase signOut → navigate to /login
+- updateProfile(data) → save to Firestore /users/{uid}
+
+Persist auth state with onAuthStateChanged listener.
+Store user profile from Firestore in context alongside Firebase user.
+Show global loading spinner while auth state is being determined.
+
+─────────────────────────────────────────────
+ProtectedRoute.jsx
+─────────────────────────────────────────────
+Wrap all app routes except /login and /signup.
+If user is null → redirect to /login.
+If user exists but no profile setup → redirect to /profile-setup.
+Use React Router's  or Next.js middleware pattern.
+
+─────────────────────────────────────────────
+LoginScreen.jsx
+─────────────────────────────────────────────
+Design: full-screen dark bg (#050510), centered card, max-width 440px.
+The card uses the standard glassmorphism style (see Visual Standards).
+
+Layout (top to bottom, all with proper spacing):
+  - Logo: ROADSOS AI wordmark (large, Orbitron font, red color)
+    + tagline "Every Second Matters." in muted small text
+    margin-bottom: 40px
+
+  - "Welcome Back" heading (h2)
+    margin-bottom: 4px
+  - Subtext "Sign in to access emergency services"
+    color: var(--sos-muted); font-size 14px
+    margin-bottom: 32px
+
+  - Email input field (full width)
+    label above: "Email Address" (12px, letter-spacing)
+    margin-bottom: 16px
+  - Password input field (full width, toggle show/hide)
+    label above: "Password"
+    margin-bottom: 8px
+  - "Forgot password?" link (right-aligned, 13px, red color)
+    margin-bottom: 24px
+
+  - "Sign In" button (full width, large CTA, red bg)
+    padding: 16px 32px; font-size 16px; border-radius 8px
+    Hover: brightness(1.1); Active: scale(0.98)
+    margin-bottom: 20px
+
+  - Divider: horizontal line with "or" text centered
+    margin-bottom: 20px
+
+  - "Continue with Google" button (full width, outlined)
+    Google icon SVG on left, text centered
+    margin-bottom: 32px
+
+  - "Don't have an account? Sign up" link centered
+    font-size 14px
+
+Show inline error messages below each field on validation failure.
+Show loading spinner inside button while signing in.
+On success → navigate to / (home).
+
+─────────────────────────────────────────────
+SignupScreen.jsx
+─────────────────────────────────────────────
+Same visual style as LoginScreen.
+
+Fields (each with label above, margin-bottom 16px between fields):
+  - Full Name
+  - Email Address
+  - Password (with strength indicator bar below)
+  - Confirm Password
+  margin-bottom: 24px before button
+
+Password strength bar:
+  - 4-segment bar below password field
+  - Segments fill red → amber → green as password gets stronger
+  - Label: "Weak / Fair / Good / Strong"
+
+"Create Account" CTA button (same style as Sign In)
+margin-bottom: 20px
+
+Divider + Google signup button (same as login)
+margin-bottom: 32px
+
+"Already have an account? Sign in" link
+
+On success → navigate to /profile-setup.
+
+─────────────────────────────────────────────
+ProfileSetup.jsx
+─────────────────────────────────────────────
+One-time screen after first signup.
+Progress indicator at top: Step 1 of 2 / Step 2 of 2
+(two-step form, Next button advances, Back button goes back)
+
+Step 1 — Personal & Medical Info:
+  Heading: "Set Up Your Emergency Profile" (h2, margin-bottom 8px)
+  Subtext: "This info helps responders in an emergency" (muted, mb 32px)
+
+  Fields (label above each, gap 16px between):
+  - Full Name (pre-filled from auth)
+  - Phone Number
+  - Blood Group (select dropdown: A+, A-, B+, B-, O+, O-, AB+, AB-)
+  - Known Allergies (textarea, 3 rows)
+  - Current Medications (textarea, 3 rows)
+  margin-bottom: 32px before Next button
+
+Step 2 — Emergency Contacts:
+  Heading: "Emergency Contacts" (h2, margin-bottom 8px)
+  Subtext: "Who should we notify in an emergency?" (muted, mb 32px)
+
+  3 contact slots, each as a card (padding 16px, gap 12px inside):
+  - Contact Name input
+  - Phone Number input
+  - Relationship (select: Family / Friend / Doctor / Other)
+  gap between contact cards: 16px
+  margin-bottom: 32px before Finish button
+
+  "Finish Setup" button → save all to Firestore /users/{uid} → go to /
+
+─────────────────────────────────────────────
+Logout — add to existing Profile/Settings screen
+─────────────────────────────────────────────
+In the existing profile or settings screen, add a logout section.
+Place at the BOTTOM of the screen, after all other content.
+
+Spacing before logout section: margin-top: 48px
+Add a subtle divider line above it: border-top 1px solid rgba(255,255,255,0.1)
+padding-top: 24px
+
+Logout button:
+  - Full width, outlined style (red border, transparent bg, red text)
+  - padding: 14px 24px
+  - border-radius: 8px
+  - Icon: power/logout icon on left
+  - Text: "Sign Out"
+  - Hover: background rgba(229,57,53,0.1)
+  - On click: show confirm dialog "Are you sure you want to sign out?"
+    Confirm → call logout() from AuthContext → navigate to /login
+
+Also add a small user info row at the TOP of the profile screen:
+  - User avatar circle (initials from display name, red bg)
+  - Display name (bold, 18px)
+  - Email (muted, 13px)
+  - padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1)
+  - margin-bottom: 32px
+
+─────────────────────────────────────────────
+Update Router for Auth
+─────────────────────────────────────────────
+Add these routes (unprotected):
+  /login         → LoginScreen
+  /signup        → SignupScreen
+  /profile-setup → ProfileSetup
+
+Wrap all existing routes in .
+If user is not logged in and tries to access any existing route,
+redirect to /login automatically.
+
+══════════════════════════════════════════════
+FEATURE 1 — ADVANCED AI ACCIDENT DETECTION
+══════════════════════════════════════════════
+File: src/components/AccidentDetection/CrashDetector.jsx
+
+Create a crash detection overlay component.
+
+Behavior:
+1. Export a useCrashDetection() hook
+2. Hook listens for devicemotion events above 15g threshold
+   and a "Simulate Crash" dev button in non-production
+3. On trigger → set crashDetected state → show CrashOverlay
+
+CrashOverlay component:
+- Fullscreen overlay (z-index: 9999) dark red bg #0D0000
+- CSS keyframe: screen flashes red 3x (200ms each)
+- Animated siren SVG (rotating semicircles, red + white)
+- Text: "IMPACT DETECTED — AI ANALYZING..." with typewriter animation
+- Countdown from 10 to 0 using setInterval
+- Cancel button (padding 12px 32px, outlined, top-right positioned)
+- On 0: call onSOSTrigger() → activate SOS flow
+
+Overlay inner layout spacing:
+  - All content centered vertically and horizontally
+  - Siren icon: size 80px, margin-bottom 24px
+  - Title text: font-size clamp(20px,4vw,32px), margin-bottom 8px
+  - Subtitle: font-size 14px, muted, margin-bottom 32px
+  - Countdown number: font-size 72px, font-weight 700, margin-bottom 24px
+  - Cancel button: margin-top 16px
+
+CSS animations (pure keyframes):
+  @keyframes flashRed { 0%,100%{opacity:0} 50%{opacity:1} }
+  @keyframes radarPulse { 0%{transform:scale(1);opacity:1} 100%{transform:scale(3);opacity:0} }
+  @keyframes sirenSpin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
+AI analysis popup (mock):
+- After 2s show glass card, 16px padding, red border, blinking dot
+- Text: "AI Severity Score: CRITICAL — Head-on collision detected"
+- margin-top: 24px from countdown
+
+Mount CrashDetector in App.jsx globally (after auth check).
+
+══════════════════════════════════════════════
+FEATURE 2 — GOLDEN HOUR AI DASHBOARD
+══════════════════════════════════════════════
+File: src/screens/GoldenHourDashboard.jsx
+Route: /dashboard/golden-hour
+Screen padding: clamp(16px,4vw,40px) on all sides + 24px top
+
+Layout — all rows use margin-bottom: var(--section-gap) = 32px
+
+Page header:
+  Back button (top-left, padding 8px 16px) + "Golden Hour Command" title
+  margin-bottom: 32px
+
+Row 1 — 4 metric cards:
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px
+  Each card: padding 20px 24px
+  Label: 12px muted, margin-bottom 8px
+  Value: 32px bold, margin-bottom 4px
+  Trend badge: 12px pill, padding 4px 10px
+  Cards: Severity Score | Ambulance ETA | Trauma Centers | Responders
+
+Row 2 — 2 panels:
+  grid-template-columns: 1fr 1fr; gap: 16px (stack to 1col on mobile)
+  Left: Radar panel, padding 24px, min-height 260px
+    Title: 14px label, margin-bottom 16px
+    Radar canvas/SVG: centered, size 180px
+  Right: Response timeline, padding 24px
+    Title: 14px label, margin-bottom 16px
+    Steps: gap 16px between each step item
+    Each step: icon(24px) + text, gap 12px
+
+Row 3 — 3 stat cards:
+  grid-template-columns: repeat(3,1fr); gap: 16px
+  Each: padding 20px, min-height 100px
+
+Row 4 — Medical snapshot card:
+  padding: 24px; margin-bottom: 32px
+  Title: 16px bold, margin-bottom 16px
+  Data grid: 2 columns, gap 12px, each item: label(12px muted) + value(14px)
+
+Row 5 — Smart City widget:
+  padding: 24px; margin-bottom: 32px (see Feature 10 for details)
+
+══════════════════════════════════════════════
+FEATURE 3 — CINEMATIC SOS WORKFLOW
+══════════════════════════════════════════════
+File: src/screens/SOSActive.jsx
+Route: /sos/active
+
+Screen padding: 0 (fullscreen cinematic)
+Inner content padding: 20px on all sides
+
+Top bar: padding 16px 20px
+  "SOS ACTIVE" badge (left) + elapsed timer (right)
+  margin-bottom: 0 (flush with map)
+
+Map section: height 50vh, width 100%, no border-radius at top
+  margin-bottom: 0
+
+Bottom panel: padding 20px 24px
+  Heading "Emergency Response" font-size 18px, margin-bottom 16px
+  Response cards: gap 12px between each
+  Each card: padding 16px, gap 12px inside (icon + text)
+  ETA countdown: font-size 24px bold, margin-top 8px
+  "Cancel SOS" button: margin-top 24px, full-width, outlined red
+
+══════════════════════════════════════════════
+FEATURE 4 — OFFLINE EMERGENCY MODE
+══════════════════════════════════════════════
+File: src/hooks/useOfflineMode.js
+File: src/components/OfflineBanner.jsx
+
+OfflineBanner spacing:
+  padding: 10px 20px
+  font-size: 13px
+  gap between icon and text: 8px
+  position: sticky; top: 0; z-index: 100
+  (sticky avoids fixed positioning issues in Replit preview)
+
+══════════════════════════════════════════════
+FEATURE 5 — AI SEVERITY ANALYSIS
+══════════════════════════════════════════════
+File: src/components/SeverityAnalyzer/SeverityAnalyzer.jsx
+Route: /severity
+
+Screen padding: clamp(16px,4vw,40px); padding-bottom: 80px
+
+Upload zone:
+  min-height: 200px; padding: 32px 24px
+  icon: 48px, margin-bottom: 16px
+  text: font-size 16px, margin-bottom 8px
+  subtext: font-size 13px muted
+  margin-bottom: 24px
+
+Scan animation overlay on image:
+  positioned absolute over image, pointer-events: none
+
+Result card:
+  padding: 24px; margin-top: 24px
+  Severity badge: font-size 14px, padding 6px 16px, margin-bottom 16px
+  Recommendations list: gap 12px between items
+  Each item: padding 12px 16px, gap 10px (icon + text)
+  CTA button (if critical): margin-top 24px, full-width
+
+══════════════════════════════════════════════
+FEATURE 6 — VOICE ACTIVATION
+══════════════════════════════════════════════
+File: src/hooks/useVoiceActivation.js
+File: src/components/VoiceIndicator.jsx
+
+VoiceIndicator positioning:
+  Use a wrapper div at bottom of App.jsx:
+  position: absolute; bottom: 80px; right: 20px
+  (80px accounts for bottom nav height)
+  The wrapper must be inside a position:relative full-height div
+
+Pill dimensions: padding 10px 16px; gap 8px; border-radius 24px
+Icon size: 18px
+Text: font-size 13px
+
+══════════════════════════════════════════════
+FEATURE 7 — ADVANCED LIVE MAP SYSTEM
+══════════════════════════════════════════════
+Enhance existing map component — DO NOT replace it.
+
+Bottom sheet spacing:
+  padding: 16px 20px
+  Filter chips row: gap 8px; margin-bottom 16px; padding-bottom 12px
+    border-bottom 1px solid rgba(255,255,255,0.1)
+  Each chip: padding 8px 16px; font-size 13px; border-radius 20px
+  Service list: gap 12px between items
+  Each service card: padding 14px 16px
+    Name: 15px bold, margin-bottom 4px
+    Distance + rating row: gap 12px, font-size 13px, margin-bottom 12px
+    Buttons row: gap 8px, button padding 8px 16px, font-size 13px
+
+══════════════════════════════════════════════
+FEATURE 8 — SMART MEDICAL ID
+══════════════════════════════════════════════
+File: src/screens/MedicalID.jsx
+Route: /medical-id
+
+Screen padding: clamp(16px,4vw,40px); padding-bottom: 80px
+
+QR section: text-align center; margin-bottom 32px
+  QR size: 200px × 200px; margin: 0 auto 16px
+  Caption: font-size 13px muted
+
+Info cards: gap 16px between each card
+Each card: padding 20px 24px
+  Card header: icon(20px) + title(16px bold); gap 10px; margin-bottom 16px
+  Content: gap 8px between data rows
+  Each row: label(12px muted) + value(14px); gap 4px between them
+
+Blood group badge: font-size 32px bold; padding 16px 32px;
+  border-radius 12px; margin: 8px 0
+
+Pills (allergies/medications): padding 6px 14px; font-size 13px;
+  border-radius 20px; gap 8px in flex-wrap row
+
+"Share" button: margin-top 24px; padding 14px 24px; full-width
+
+══════════════════════════════════════════════
+FEATURE 9 — AI EMERGENCY ASSISTANT
+══════════════════════════════════════════════
+Enhance existing chat — DO NOT replace it.
+
+Quick prompt chips:
+  padding: 12px 20px (horizontal scroll container)
+  margin-bottom: 12px; gap: 8px between chips
+  Each chip: padding 8px 16px; font-size 13px; border-radius 20px
+
+Chat messages:
+  padding: 16px 20px; gap 12px between messages
+  Each bubble: padding 12px 16px; max-width 80%; border-radius 12px
+  Timestamp: font-size 11px muted; margin-top 4px
+  Avatar: 32px circle; margin-right 8px (for AI messages)
+
+Input bar:
+  padding: 12px 16px; gap 10px
+  Input: padding 12px 16px; border-radius 24px; flex: 1
+  Send button: 44px × 44px circle; icon size 18px
+
+Inline hospital card (inside AI message):
+  margin-top: 8px; padding: 14px 16px; border-radius 8px
+  Name: 14px bold, margin-bottom 4px
+  Distance: 13px muted, margin-bottom 10px
+  Buttons row: gap 8px
+
+══════════════════════════════════════════════
+FEATURE 10 — SMART CITY WIDGET
+══════════════════════════════════════════════
+File: src/components/SmartCity/SmartCityWidget.jsx
+
+Widget card: padding 24px; margin-bottom 32px
+Title row: icon(20px) + title(16px bold); gap 8px; margin-bottom 20px
+
+Traffic grid: 4×4 grid; gap 6px; margin-bottom 20px
+Each cell: 28px × 28px; border-radius 4px
+
+Vehicle animation area: height 80px; position relative; margin-bottom 20px
+
+Stats ticker:
+  height 64px; overflow hidden
+  Each ticker item: padding 8px 0; font-size 13px; gap 8px (dot + text)
+
+══════════════════════════════════════════════
+VISUAL STANDARDS FOR ALL NEW CODE
+══════════════════════════════════════════════
+CSS variables (add to :root):
+  --sos-bg: #050510
+  --sos-surface: #0D0D1A
+  --sos-red: #E53935
+  --sos-red-glow: rgba(229,57,53,0.3)
+  --sos-cyan: #00E5FF
+  --sos-text: #FFFFFF
+  --sos-muted: rgba(255,255,255,0.6)
+
+Glassmorphism (use on ALL new cards):
+  background: rgba(229,57,53,0.05)
+  border: 1px solid rgba(229,57,53,0.25)
+  backdrop-filter: blur(12px)
+  border-radius: 12px
+  padding: var(--card-padding)
+
+Animations (CSS keyframes only, GPU-composited):
+  Entrance: translateY(16px)→0 + opacity 0→1, 400ms ease-out, staggered 100ms
+  Pulse: scale 1→1.08→1, 2s infinite
+  Glow: box-shadow cycling, 1.5s infinite
+
+Typography:
+  Add to index.html if not present:
+  
+  Use Orbitron for all headings and display text in new screens.
+
+══════════════════════════════════════════════
+ROUTING — ALL NEW ROUTES
+══════════════════════════════════════════════
+Unprotected (no auth required):
+  /login          → LoginScreen
+  /signup         → SignupScreen
+  /profile-setup  → ProfileSetup
+
+Protected (wrap in ProtectedRoute):
+  /dashboard/golden-hour  → GoldenHourDashboard  (lazy)
+  /sos/active             → SOSActive             (lazy)
+  /medical-id             → MedicalID             (lazy)
+  /severity               → SeverityAnalyzer      (lazy)
+  + all existing routes   → keep wrapped
+
+══════════════════════════════════════════════
+NEW PACKAGES TO ADD
+══════════════════════════════════════════════
+Add to package.json and run npm install:
+  react-webcam
+  localforage
+  react-speech-recognition
+  qrcode.react
+
+Firebase packages needed (if not already installed):
+  firebase (includes auth, firestore, storage)
+
+══════════════════════════════════════════════
+PERFORMANCE RULES
+══════════════════════════════════════════════
+- Lazy load all 4 new screens with React.lazy + Suspense
+- All CSS animations: use transform/opacity only
+- Never animate width, height, top, left
+- All setInterval/setTimeout: clean up in useEffect return
+- Images: loading="lazy", max dimensions specified
+- No inline styles for spacing — use CSS variables or className
+
+══════════════════════════════════════════════
+FINAL CHECKLIST
+══════════════════════════════════════════════
+Verify before finishing:
+[ ] npm run dev starts with zero errors
+[ ] /login and /signup load without auth
+[ ] Unauthenticated access to / redirects to /login
+[ ] Google Sign-In button works (Firebase console domain whitelisted)
+[ ] Logout button on profile screen signs out and redirects to /login
+[ ] Profile setup saves to Firestore and redirects to home
+[ ] All new screens have consistent padding (no element touching screen edge)
+[ ] Bottom nav does not overlap content (padding-bottom on all screens)
+[ ] Cards have uniform padding and gaps throughout
+[ ] Mobile view (375px): all grids collapse to 1 column, no overflow
+[ ] Tablet view (768px): 2-column grids work correctly
+[ ] All 4 new routes load and render without errors
+[ ] CrashDetector and VoiceIndicator mount globally without console errors
+[ ] OfflineBanner appears when DevTools network is set to Offline
+[ ] Spacing feels consistent, premium, and breathable on all screens
+
+Generate complete production-quality code for every file.
+No placeholders. No TODO comments. No summarized sections.
+Every component must render correctly on first load.
+    

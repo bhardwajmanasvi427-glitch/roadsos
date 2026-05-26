@@ -45,9 +45,9 @@ export function SmartCityWidget() {
           RNAnimated.timing(val, {
             toValue: 300,
             duration: 3000,
-            useNativeDriver: true,
+            useNativeDriver: false,
           }),
-          RNAnimated.timing(val, { toValue: -20, duration: 0, useNativeDriver: true }),
+          RNAnimated.timing(val, { toValue: -20, duration: 0, useNativeDriver: false }),
         ])
       ).start();
     };

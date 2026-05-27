@@ -14,88 +14,91 @@ interface UseVoiceActivationResult {
   transcript: string;
 }
 
+function canUseSpeechAPI(): boolean {
+  if (Platform.OS !== "web") return false;
+  if (typeof window === "undefined") return false;
+  // Web Speech API requires Google's network — it never works inside an iframe
+  // (Replit preview, embedded widgets, etc). Detect and skip early.
+  try {
+    if (window.self !== window.top) return false;
+  } catch {
+    // Cross-origin iframe — cannot access window.top, so we're definitely in one
+    return false;
+  }
+  return "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
+}
+
 export function useVoiceActivation({
   onTrigger,
   enabled = true,
 }: UseVoiceActivationOptions): UseVoiceActivationResult {
   const [isListening, setIsListening] = useState(false);
+  const [isSupported] = useState(canUseSpeechAPI);
   const [transcript, setTranscript] = useState("");
-  const triggered = useRef(false);
+
+  const triggeredRef   = useRef(false);
+  const disabledRef    = useRef(false);
   const recognitionRef = useRef<any>(null);
+  const retryTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const isSupported =
-    Platform.OS === "web" &&
-    typeof window !== "undefined" &&
-    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+  const stopRecognition = useCallback(() => {
+    disabledRef.current = true;
+    if (retryTimerRef.current) { clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+    if (recognitionRef.current) {
+      try { recognitionRef.current.abort(); } catch {}
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+  }, []);
 
-  const checkTranscript = useCallback(
-    (text: string) => {
-      if (triggered.current) return;
-      const lower = text.toLowerCase();
-      const matched = TRIGGER_WORDS.some((word) => lower.includes(word));
-      if (matched) {
-        triggered.current = true;
-        setTranscript("");
-        onTrigger();
-        setTimeout(() => {
-          triggered.current = false;
-        }, 10000);
-      }
-    },
-    [onTrigger]
-  );
+  const checkTranscript = useCallback((text: string) => {
+    if (triggeredRef.current) return;
+    const matched = TRIGGER_WORDS.some((w) => text.toLowerCase().includes(w));
+    if (matched) {
+      triggeredRef.current = true;
+      setTranscript("");
+      onTrigger();
+      setTimeout(() => { triggeredRef.current = false; }, 10_000);
+    }
+  }, [onTrigger]);
 
   useEffect(() => {
     if (!isSupported || !enabled) return;
 
-    const SpeechRecognitionClass =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+    const SpeechClass = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const rec = new SpeechClass();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.lang = "en-IN";
+    recognitionRef.current = rec;
+    disabledRef.current = false;
 
-    const recognition = new SpeechRecognitionClass();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-IN";
+    rec.onstart = () => setIsListening(true);
 
-    recognition.onstart = () => setIsListening(true);
-    recognition.onend = () => {
-      setIsListening(false);
-      if (!triggered.current && enabled) {
-        try {
-          recognition.start();
-        } catch {}
-      }
-    };
-
-    recognition.onresult = (event: any) => {
+    rec.onresult = (event: any) => {
       const text = Array.from(event.results as any[])
-        .map((r: any) => r[0].transcript)
-        .join(" ");
+        .map((r: any) => r[0].transcript).join(" ");
       setTranscript(text);
       checkTranscript(text);
     };
 
-    recognition.onerror = (event: any) => {
-      if (event.error !== "no-speech" && event.error !== "aborted") {
-        console.warn("[VoiceActivation] Error:", event.error);
-      }
-    };
+    rec.onerror = () => stopRecognition();
 
-    try {
-      recognition.start();
-      recognitionRef.current = recognition;
-    } catch (err) {
-      console.warn("[VoiceActivation] Could not start mic:", err);
-    }
-
-    return () => {
-      try {
-        recognition.stop();
-      } catch {}
-      recognitionRef.current = null;
+    rec.onend = () => {
       setIsListening(false);
+      if (disabledRef.current || triggeredRef.current) return;
+      retryTimerRef.current = setTimeout(() => {
+        if (!disabledRef.current && recognitionRef.current) {
+          try { recognitionRef.current.start(); } catch {}
+        }
+      }, 3_000);
     };
-  }, [isSupported, enabled, checkTranscript]);
+
+    try { rec.start(); } catch { stopRecognition(); }
+
+    return () => stopRecognition();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSupported, enabled]);
 
   return { isSupported, isListening, transcript };
 }

@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@react-native-community/netinfo": "^12.0.1",
-    "expo-sensors": "^56.0.5",
+    "expo-sensors": "^15.0.8",
     "react-native-maps": "1.18.0",
     "react-native-qrcode-svg": "^6.3.21"
   }

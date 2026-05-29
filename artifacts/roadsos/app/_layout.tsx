@@ -9,8 +9,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { CrashDetector, SimulateCrashButton } from "@/components/CrashDetector";
@@ -23,6 +23,12 @@ import { SOSProvider } from "@/contexts/SOSContext";
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
+
+function KeyboardWrapper({ children }: { children: React.ReactNode }) {
+  if (Platform.OS === "web") return <>{children}</>;
+  const { KeyboardProvider } = require("react-native-keyboard-controller");
+  return <KeyboardProvider>{children}</KeyboardProvider>;
+}
 
 function RootLayoutNav() {
   return (
@@ -63,7 +69,7 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1 }}>
-            <KeyboardProvider>
+            <KeyboardWrapper>
               <AuthProvider>
                 <SOSProvider>
                   <CrashDetectionProvider>
@@ -74,7 +80,7 @@ export default function RootLayout() {
                   </CrashDetectionProvider>
                 </SOSProvider>
               </AuthProvider>
-            </KeyboardProvider>
+            </KeyboardWrapper>
           </GestureHandlerRootView>
         </QueryClientProvider>
       </ErrorBoundary>

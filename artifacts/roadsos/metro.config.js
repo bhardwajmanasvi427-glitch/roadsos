@@ -1,3 +1,11 @@
 const { getDefaultConfig } = require("expo/metro-config");
+const path = require("path");
 
-module.exports = getDefaultConfig(__dirname);
+const config = getDefaultConfig(__dirname);
+
+config.resolver.blockList = [
+  /.*_tmp_\d+.*/,
+  /.*\/android\/gradle\/.*/,
+];
+
+module.exports = config;
